@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "generated_at": "2026-02-02",
+  "settings": {
+    "theme": "dark",
+    "examDate": null,
+    "goals": {
+      "totalQuestions": 30000,
+      "minDailyQuestions": 120
+    }
+  },
+  "topics": {
+    "TYT": {
+      "Matematik": [],
+      "Türkçe": [],
+      "Fizik": [],
+      "Kimya": [],
+      "Biyoloji": [],
+      "Tarih": [],
+      "Coğrafya": [],
+      "Felsefe": []
+    },
+    "AYT": {
+      "Matematik": [],
+      "Fizik": [],
+      "Kimya": [],
+      "Biyoloji": [],
+      "Edebiyat": [],
+      "Tarih": [],
+      "Coğrafya": [],
+      "Felsefe": []
+    }
+  },
+  "practice": [],
+  "notes": []
+}

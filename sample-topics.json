@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "topics": {
+    "TYT": {
+      "Matematik": [
+        {
+          "name": "Temel Kavramlar & Sayılar",
+          "priority": "high"
+        },
+        {
+          "name": "Problemler (temel)",
+          "priority": "high"
+        },
+        {
+          "name": "Kümeler – Mantık – Fonksiyon",
+          "priority": "mid"
+        },
+        {
+          "name": "Geometri Temelleri (üçgen, açı, alan)",
+          "priority": "mid"
+        },
+        {
+          "name": "Veri – İstatistik – Grafik",
+          "priority": "low"
+        }
+      ],
+      "Türkçe": [
+        {
+          "name": "Paragraf (ana düşünce, yapı, çıkarım)",
+          "priority": "high"
+        },
+        {
+          "name": "Dil Bilgisi (fiilimsiler, cümle türleri)",
+          "priority": "mid"
+        },
+        {
+          "name": "Anlam Bilgisi",
+          "priority": "mid"
+        }
+      ]
+    },
+    "AYT": {
+      "Matematik": [
+        {
+          "name": "Fonksiyonlar – Polinomlar",
+          "priority": "high"
+        },
+        {
+          "name": "Trigonometri",
+          "priority": "high"
+        },
+        {
+          "name": "Limit – Türev",
+          "priority": "high"
+        },
+        {
+          "name": "İntegral",
+          "priority": "mid"
+        }
+      ],
+      "Fizik": [
+        {
+          "name": "Kuvvet–Hareket",
+          "priority": "high"
+        },
+        {
+          "name": "Elektrik–Manyetizma",
+          "priority": "high"
+        },
+        {
+          "name": "Dalgalar–Optik",
+          "priority": "mid"
+        }
+      ]
+    }
+  }
+}

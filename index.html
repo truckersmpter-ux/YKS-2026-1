@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <title>YKS Öğrenci Platformu – Konu & Soru Takibi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">Y</div>
+      <div class="brand-text">
+        <div class="title">YKS Öğrenci Platformu</div>
+        <div class="subtitle">TYT + AYT • Konu / Soru / Not / Analiz</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="pill" id="examCountdown">YKS: — gün</div>
+      <button class="icon-btn" id="btnTheme" title="Tema">
+        <span class="icon">☾</span>
+      </button>
+      <button class="icon-btn" id="btnBackup" title="Yedek al / İçeri aktar">
+        <span class="icon">⭳</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="sidebar" id="sidebar">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-ico">⌁</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="topics">
+        <span class="nav-ico">✓</span><span>Konu Takibi</span>
+      </button>
+      <button class="nav-item" data-view="practice">
+        <span class="nav-ico">✎</span><span>Soru Takibi</span>
+      </button>
+      <button class="nav-item" data-view="notes">
+        <span class="nav-ico">✦</span><span>Günlük Notlar</span>
+      </button>
+      <button class="nav-item" data-view="ai">
+        <span class="nav-ico">▣</span><span>AI Analiz</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <span class="nav-ico">⚙</span><span>Ayarlar</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div class="tiny">
+          Veriler cihazında saklanır (localStorage).
+          İstersen yedek alıp başka cihazda içeri aktarabilirsin.
+        </div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="grid two">
+          <div class="card hero">
+            <div class="hero-top">
+              <div>
+                <div class="h1">Bugün ne durumdasın?</div>
+                <div class="muted">Hedefini sistem hesaplar, sen sadece işaretle.</div>
+              </div>
+              <div class="chip-row">
+                <div class="chip" id="chipStreak">🔥 Seri: 0</div>
+                <div class="chip" id="chipWeek">📈 7 gün: 0</div>
+              </div>
+            </div>
+
+            <div class="hero-metrics">
+              <div class="metric">
+                <div class="label">Bugün çözülen soru</div>
+                <div class="value" id="mTodayQ">0</div>
+              </div>
+              <div class="metric">
+                <div class="label">Bu hafta soru</div>
+                <div class="value" id="mWeekQ">0</div>
+              </div>
+              <div class="metric">
+                <div class="label">Konu tamamlanma</div>
+                <div class="value" id="mTopicsPct">0%</div>
+              </div>
+              <div class="metric">
+                <div class="label">Günlük hedef</div>
+                <div class="value" id="mDailyTarget">—</div>
+              </div>
+            </div>
+
+            <div class="hero-cta">
+              <button class="btn primary" id="btnQuickAdd">+ Bugün soru ekle</button>
+              <button class="btn" id="btnQuickNote">+ Not yaz</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Son 14 gün</div>
+              <div class="muted">Soru sayısı</div>
+            </div>
+            <canvas id="chart14" height="150"></canvas>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">TYT / AYT dağılımı</div>
+              <div class="muted">Haftalık</div>
+            </div>
+            <canvas id="chartExamSplit" height="170"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Zayıf dersler</div>
+              <div class="muted">Doğruluk düşük</div>
+            </div>
+            <div id="weakList" class="list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Önerilen odak</div>
+              <div class="muted">Bugün + yarın</div>
+            </div>
+            <div id="focusList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOPICS -->
+      <section class="view" id="view-topics">
+        <div class="toolbar">
+          <div class="segmented" role="tablist" aria-label="Exam">
+            <button class="seg active" data-exam="TYT">TYT</button>
+            <button class="seg" data-exam="AYT">AYT</button>
+          </div>
+
+          <div class="search">
+            <input id="topicSearch" type="search" placeholder="Konu / ders ara…" />
+          </div>
+
+          <div class="filters">
+            <select id="subjectSelect"></select>
+            <select id="statusSelect">
+              <option value="all">Tümü</option>
+              <option value="not_started">Başlamadım</option>
+              <option value="in_progress">Çalışıyorum</option>
+              <option value="done">Tamamladım</option>
+              <option value="review">Tekrar</option>
+            </select>
+            <select id="prioritySelect">
+              <option value="all">Öncelik (tümü)</option>
+              <option value="high">Yüksek</option>
+              <option value="mid">Orta</option>
+              <option value="low">Düşük</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Konu Listesi</div>
+              <div class="muted">Tıkla → durum/plan/not</div>
+            </div>
+            <div id="topicList" class="topic-list"></div>
+          </div>
+
+          <div class="card" id="topicDetailCard">
+            <div class="card-head">
+              <div class="h2">Konu Detayı</div>
+              <div class="muted">Seçili konu: <span id="selTopicName">—</span></div>
+            </div>
+
+            <div class="detail">
+              <div class="row">
+                <label>Durum</label>
+                <select id="topicStatus">
+                  <option value="not_started">Başlamadım</option>
+                  <option value="in_progress">Çalışıyorum</option>
+                  <option value="done">Tamamladım</option>
+                  <option value="review">Tekrar</option>
+                </select>
+              </div>
+              <div class="row">
+                <label>Öncelik</label>
+                <select id="topicPriority">
+                  <option value="high">Yüksek</option>
+                  <option value="mid">Orta</option>
+                  <option value="low">Düşük</option>
+                </select>
+              </div>
+              <div class="row">
+                <label>Plan</label>
+                <input id="topicPlan" placeholder="Örn: 2 gün konu + 150 soru" />
+              </div>
+              <div class="row">
+                <label>Not</label>
+                <textarea id="topicNote" rows="7" placeholder="Mini özet / hatalar / taktikler…"></textarea>
+              </div>
+
+              <div class="row split">
+                <div>
+                  <label>Son çalışma</label>
+                  <div class="pill" id="topicLast">—</div>
+                </div>
+                <div>
+                  <label>Hatırlatma</label>
+                  <input id="topicReminder" type="date" />
+                </div>
+              </div>
+
+              <div class="row actions">
+                <button class="btn primary" id="btnSaveTopic">Kaydet</button>
+                <button class="btn danger" id="btnResetTopic">Sıfırla</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRACTICE -->
+      <section class="view" id="view-practice">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Günlük Soru Girişi</div>
+              <div class="muted">Kendi sistemin → kendi verin</div>
+            </div>
+
+            <div class="form">
+              <div class="row split">
+                <div>
+                  <label>Tarih</label>
+                  <input type="date" id="pDate" />
+                </div>
+                <div>
+                  <label>Exam</label>
+                  <select id="pExam">
+                    <option>TYT</option>
+                    <option>AYT</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row split">
+                <div>
+                  <label>Ders</label>
+                  <select id="pSubject"></select>
+                </div>
+                <div>
+                  <label>Konu (opsiyonel)</label>
+                  <select id="pTopic"></select>
+                </div>
+              </div>
+
+              <div class="row split">
+                <div>
+                  <label>Toplam Soru</label>
+                  <input type="number" id="pTotal" min="0" value="0" />
+                </div>
+                <div>
+                  <label>Doğru</label>
+                  <input type="number" id="pCorrect" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="row">
+                <label>Kısa not (opsiyonel)</label>
+                <input id="pNote" placeholder="Örn: süre yetmedi / dikkat hatası / çok iyi geçti" />
+              </div>
+
+              <div class="row actions">
+                <button class="btn primary" id="btnAddPractice">Ekle</button>
+                <button class="btn" id="btnAutoToday">Bugün</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Son Kayıtlar</div>
+              <div class="muted">Tıkla → düzenle / sil</div>
+            </div>
+            <div id="practiceList" class="list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="h2">Doğruluk Trend</div>
+            <div class="muted">7 günlük hareketli ortalama</div>
+          </div>
+          <canvas id="chartAcc" height="120"></canvas>
+        </div>
+      </section>
+
+      <!-- NOTES -->
+      <section class="view" id="view-notes">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Günlük Not</div>
+              <div class="muted">Mini günlük: odak, enerji, moral, hata</div>
+            </div>
+
+            <div class="form">
+              <div class="row split">
+                <div>
+                  <label>Tarih</label>
+                  <input type="date" id="nDate" />
+                </div>
+                <div>
+                  <label>Ruh hali</label>
+                  <select id="nMood">
+                    <option value="great">Çok iyi</option>
+                    <option value="good">İyi</option>
+                    <option value="ok">Orta</option>
+                    <option value="low">Düşük</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <label>Not</label>
+                <textarea id="nText" rows="10" placeholder="Bugün ne yaptın? Nerede tıkandın? Yarın ne olacak?"></textarea>
+              </div>
+              <div class="row actions">
+                <button class="btn primary" id="btnSaveNote">Kaydet</button>
+                <button class="btn danger" id="btnDeleteNote">Sil</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Not Arşivi</div>
+              <div class="muted">Tarihe tıkla → yükle</div>
+            </div>
+            <div id="noteList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI -->
+      <section class="view" id="view-ai">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">AI Analiz</div>
+              <div class="muted">Kendi verinle “koç” gibi yorum (offline)</div>
+            </div>
+
+            <div class="ai-box" id="aiSummary"></div>
+
+            <div class="ai-actions">
+              <button class="btn primary" id="btnRunAI">Analizi yenile</button>
+              <button class="btn" id="btnGenPlan">7 günlük mini plan üret</button>
+            </div>
+
+            <div class="divider"></div>
+            <div class="h3">7 Günlük Plan</div>
+            <div class="muted">Otomatik taslak – sen düzenleyebilirsin</div>
+            <div id="aiPlan" class="ai-plan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Hedef & Tempo</div>
+              <div class="muted">Kalan gün → hedef soru / gün</div>
+            </div>
+            <div class="grid two tight">
+              <div class="metric big">
+                <div class="label">Kalan gün</div>
+                <div class="value" id="aiDaysLeft">—</div>
+              </div>
+              <div class="metric big">
+                <div class="label">Önerilen soru/gün</div>
+                <div class="value" id="aiQPerDay">—</div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="h3">Ders başına doğruluk</div>
+            <canvas id="chartSubjectAcc" height="210"></canvas>
+
+            <div class="divider"></div>
+            <div class="h3">Konu tamamlanma</div>
+            <canvas id="chartTopicDone" height="210"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="h2">“Gerçek AI” bağlamak ister misin?</div>
+            <div class="muted">İstersen OpenAI API ile analiz metnini otomatik ürettirebilirsin.</div>
+          </div>
+
+          <div class="tiny">
+            Bu repo GitHub Pages üzerinde çalışır (tamamen statik).
+            API anahtarı client tarafında tutulmaz. “backend/” klasöründe örnek bir Node sunucusu var.
+            Vercel/Render gibi bir yere deploy edip burada “proxy” endpoint’i kullanabilirsin.
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Sınav Tarihi</div>
+              <div class="muted">Kalan gün buna göre hesaplanır</div>
+            </div>
+
+            <div class="form">
+              <div class="row">
+                <label>YKS Tarihi</label>
+                <input type="date" id="examDate" />
+              </div>
+              <div class="row actions">
+                <button class="btn primary" id="btnSaveExam">Kaydet</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="h3">Varsayılan hedef</div>
+            <div class="tiny">AI, tempo hesaplamak için “toplam hedef soru” değerini kullanır.</div>
+            <div class="row split">
+              <div>
+                <label>Toplam hedef soru</label>
+                <input type="number" id="goalTotalQ" min="0" value="30000" />
+              </div>
+              <div>
+                <label>Günlük minimum</label>
+                <input type="number" id="goalMinQ" min="0" value="120" />
+              </div>
+            </div>
+            <div class="row actions">
+              <button class="btn" id="btnSaveGoals">Hedefleri kaydet</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="h2">Yedek / İçeri Aktar</div>
+              <div class="muted">Bir tıkla taşı</div>
+            </div>
+
+            <div class="form">
+              <div class="row actions">
+                <button class="btn primary" id="btnExport">JSON yedeği indir</button>
+                <label class="btn file">
+                  JSON içeri aktar
+                  <input type="file" id="importFile" accept="application/json" />
+                </label>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="h3">Konu verisi içeri aktar</div>
+              <div class="tiny">Kendi “topics.json” dosyanı yükleyip TYT/AYT konularını değiştirebilirsin.</div>
+              <div class="row actions">
+                <label class="btn file">
+                  topics.json yükle
+                  <input type="file" id="importTopicsFile" accept="application/json" />
+                </label>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="h3 danger-text">Sıfırla</div>
+              <div class="tiny">Tüm kayıtları siler.</div>
+              <div class="row actions">
+                <button class="btn danger" id="btnWipe">Her şeyi sıfırla</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="h2">Kısayollar</div>
+            <div class="muted">Hızlı kullanım</div>
+          </div>
+          <div class="kbd-grid">
+            <div><kbd>/</kbd> arama</div>
+            <div><kbd>g</kbd> + <kbd>d</kbd> dashboard</div>
+            <div><kbd>g</kbd> + <kbd>k</kbd> konu takibi</div>
+            <div><kbd>g</kbd> + <kbd>s</kbd> soru takibi</div>
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="footer">
+        <span>© 2026-02-02 • Local-first tracker</span>
+        <span class="dot">•</span>
+        <a href="#" id="openReadme">Kurulum / GitHub Pages</a>
+      </footer>
+    </section>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="h2" id="modalTitle">—</div>
+        <button class="icon-btn" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
